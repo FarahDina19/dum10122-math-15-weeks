@@ -92,6 +92,15 @@
   }
 
   function bindGlobalEvents() {
+    // Dari Dunia 3D: buka minggu dalam tab Pengajaran
+    window.addEventListener("dum:open-week", (e) => {
+      state.selectedWeek = Number(e.detail.week);
+      saveState();
+      renderWeeksSidebar();
+      renderWeekDetail();
+      switchTab("weeks");
+    });
+
     document.getElementById("btn-mode-lecturer").addEventListener("click", () => {
       state.mode = "lecturer";
       saveState();
@@ -221,6 +230,7 @@
         : `<p class="muted">Tiada item khusus bahagian ini.</p>`;
 
     container.innerHTML = `
+      <div id="week-sim-slot"></div>
       <div class="card">
         <div class="week-hero">
           <div>
@@ -329,6 +339,8 @@
 
     bindDrillEvents(container);
     bindBuiltInMaterials(container, w.week);
+    // Beri peluang simulasi minggu ini dipasang
+    window.dispatchEvent(new CustomEvent("dum:week-rendered", { detail: { week: w.week, container } }));
   }
 
   function renderBuiltInMaterialsHtml(weekNum) {
@@ -738,7 +750,6 @@
     });
 
     bindDrillEvents(container);
-    bindBuiltInMaterials(container, w.week);
   }
 
   function renderBuiltInMaterialsHtml(weekNum) {
