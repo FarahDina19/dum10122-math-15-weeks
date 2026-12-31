@@ -2,14 +2,13 @@
 import * as THREE from "./vendor/three.module.js";
 
 (function () {
-  var root = document.getElementById("sim-12");
-  var panel = document.getElementById("panel-world");
-  if (!root || !panel) return;
+  function mount(rootEl) {
+    var root = rootEl;
 
   var V = { a: 4, b: 2, c: 3, d: 2, s1: 1, s2: 1 }; // s = +1 atau -1
   var K = 0.6;                                      // skala: 1 unit panjang = 0.42 unit 3D
   var explodeTarget = 0, explode = 0, show2D = false;
-  var inited = false, renderer, scene, camera;
+  var renderer, scene, camera;
   var pieces = [];
 
   // ---------- helpers ----------
@@ -224,12 +223,11 @@ import * as THREE from "./vendor/three.module.js";
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     host.appendChild(renderer.domElement);
-    new ResizeObserver(resize3D).observe(host);
-    resize3D();
+    new ResizeObserver(function () { resize3D(host); }).observe(host);
+    resize3D(host);
   }
 
-  function resize3D() {
-    var host = document.getElementById("s12-3d");
+  function resize3D(host) {
     var w = host.clientWidth, h = host.clientHeight;
     if (!renderer || w < 10 || h < 10) return;
     renderer.setSize(w, h, false);
@@ -267,8 +265,13 @@ import * as THREE from "./vendor/three.module.js";
   }
 
   function animate() {
+    if (!root.isConnected) {
+      // Kontena ditukar (minggu lain): lepaskan konteks WebGL
+      if (renderer) { renderer.forceContextLoss(); renderer.dispose(); renderer = null; }
+      return;
+    }
     requestAnimationFrame(animate);
-    if (!inited || panel.hidden || show2D) return;
+    if (show2D) return;
     explode += (explodeTarget - explode) * 0.1;
     var L = layout();
     pieces.forEach(function (p, i) {
@@ -286,19 +289,16 @@ import * as THREE from "./vendor/three.module.js";
     renderer.render(scene, camera);
   }
 
-  function init() {
-    if (inited) return;
-    inited = true;
-    init3D();
+
+  init3D();
     refresh();
+    animate();
   }
 
-  document.querySelectorAll('.nav-tab[data-tab="world"]').forEach(function (b) {
-    b.addEventListener("click", init);
+  // Pasang simulasi bila Pengajaran minggu 2 dipaparkan
+  window.addEventListener("dum:week-rendered", function (e) {
+    if (e.detail.week !== 2) return;
+    var slot = e.detail.container.querySelector("#week-sim-slot");
+    if (slot) mount(slot);
   });
-  document.addEventListener("DOMContentLoaded", function () {
-    if (!panel.hidden) init();
-  });
-  refresh();
-  animate();
 })();

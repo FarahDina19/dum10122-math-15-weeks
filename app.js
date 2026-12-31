@@ -230,6 +230,7 @@
         : `<p class="muted">Tiada item khusus bahagian ini.</p>`;
 
     container.innerHTML = `
+      <div id="week-sim-slot"></div>
       <div class="card">
         <div class="week-hero">
           <div>
@@ -338,6 +339,8 @@
 
     bindDrillEvents(container);
     bindBuiltInMaterials(container, w.week);
+    // Beri peluang simulasi minggu ini dipasang
+    window.dispatchEvent(new CustomEvent("dum:week-rendered", { detail: { week: w.week, container } }));
   }
 
   function renderBuiltInMaterialsHtml(weekNum) {

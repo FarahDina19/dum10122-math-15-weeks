@@ -2,14 +2,13 @@
 import * as THREE from "./vendor/three.module.js";
 
 (function () {
-  var root = document.getElementById("sim-11");
-  var panel = document.getElementById("panel-world");
-  if (!root || !panel) return;
+  function mount(rootEl) {
+    var root = rootEl;
 
   var COL = { pos: 0xdc2626, neg: 0x475569, y: 0x2563eb, c: 0xf59e0b };
   var S = { p: 3, s: -1, q: 2, r: 4 }; // ungkapan asal: 3x − x + 2y + 4
   var MERGE_TARGET = 0, mergeT = 0, show2D = false;
-  var inited = false, renderer, scene, camera, raycaster;
+  var renderer, scene, camera, raycaster;
   var xItems = [], yItems = [], cItems = [];
 
   // ---------- helpers ----------
@@ -219,12 +218,11 @@ import * as THREE from "./vendor/three.module.js";
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     host.appendChild(renderer.domElement);
     raycaster = null;
-    new ResizeObserver(resize3D).observe(host);
-    resize3D();
+    new ResizeObserver(function () { resize3D(host); }).observe(host);
+    resize3D(host);
   }
 
-  function resize3D() {
-    var host = document.getElementById("s11-3d");
+  function resize3D(host) {
     var w = host.clientWidth, h = host.clientHeight;
     if (!renderer || w < 10 || h < 10) return;
     renderer.setSize(w, h, false);
@@ -237,8 +235,13 @@ import * as THREE from "./vendor/three.module.js";
   function sgnColor(v) { return v < 0 ? COL.neg : COL.pos; }
 
   function animate() {
+    if (!root.isConnected) {
+      // Kontena ditukar (minggu lain): lepaskan konteks WebGL
+      if (renderer) { renderer.forceContextLoss(); renderer.dispose(); renderer = null; }
+      return;
+    }
     requestAnimationFrame(animate);
-    if (!inited || panel.hidden || show2D) return;
+    if (show2D) return;
     mergeT += ((MERGE_TARGET) - mergeT) * 0.08;
     var eased = mergeT * mergeT * (3 - 2 * mergeT);
     var pCount = Math.abs(S.p), sCount = Math.abs(S.s);
@@ -278,19 +281,16 @@ import * as THREE from "./vendor/three.module.js";
     renderer.render(scene, camera);
   }
 
-  function init() {
-    if (inited) return;
-    inited = true;
-    init3D();
+
+  init3D();
     refresh();
+    animate();
   }
 
-  document.querySelectorAll('.nav-tab[data-tab="world"]').forEach(function (b) {
-    b.addEventListener("click", init);
+  // Pasang simulasi bila Pengajaran minggu 1 dipaparkan
+  window.addEventListener("dum:week-rendered", function (e) {
+    if (e.detail.week !== 1) return;
+    var slot = e.detail.container.querySelector("#week-sim-slot");
+    if (slot) mount(slot);
   });
-  document.addEventListener("DOMContentLoaded", function () {
-    if (!panel.hidden) init();
-  });
-  refresh();
-  animate();
 })();
