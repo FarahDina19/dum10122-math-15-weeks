@@ -1,0 +1,199 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isPrimaryAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'dina85hai@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptMap(data, key, maxSize) {
+      return !(key in data) || (data[key] is map && data[key].size() <= maxSize);
+    }
+
+    function isValidStudentRecord(data, expectedUid) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'xp', 'goldStars', 'comebacks',
+          'streak', 'correctCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'fullName', 'icNumber', 'matricNo',
+          'className', 'program', 'semester', 'phone', 'spmResult', 'address',
+          'guardianName', 'guardianPhone', 'extraNotes', 'xp', 'goldStars',
+          'comebacks', 'streak', 'lastActiveDate', 'correctCount',
+          'stageProgress', 'quickCheckAwarded', 'practiceSolved', 's3Answers',
+          'homeworkDone', 'quizScores', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == expectedUid && isValidId(data.uid)
+        && data.email is string && data.email.size() <= 200
+        && data.displayName is string && data.displayName.size() <= 120
+        && isOptString(data, 'fullName', 120)
+        && isOptString(data, 'icNumber', 32)
+        && isOptString(data, 'matricNo', 40)
+        && isOptString(data, 'className', 60)
+        && isOptString(data, 'program', 100)
+        && isOptString(data, 'semester', 40)
+        && isOptString(data, 'phone', 30)
+        && isOptString(data, 'spmResult', 200)
+        && isOptString(data, 'address', 300)
+        && isOptString(data, 'guardianName', 120)
+        && isOptString(data, 'guardianPhone', 30)
+        && isOptString(data, 'extraNotes', 500)
+        && isOptString(data, 'lastActiveDate', 20)
+        && data.xp is number && data.xp >= 0 && data.xp <= 1000000
+        && data.goldStars is number && data.goldStars >= 0 && data.goldStars <= 10000
+        && data.comebacks is number && data.comebacks >= 0 && data.comebacks <= 10000
+        && data.streak is number && data.streak >= 0 && data.streak <= 3650
+        && data.correctCount is number && data.correctCount >= 0 && data.correctCount <= 100000
+        && isOptMap(data, 'stageProgress', 40)
+        && isOptMap(data, 'quickCheckAwarded', 40)
+        && isOptMap(data, 'practiceSolved', 40)
+        && isOptMap(data, 's3Answers', 40)
+        && isOptMap(data, 'homeworkDone', 30)
+        && isOptMap(data, 'quizScores', 15)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHelpNote(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'studentName', 'subtopicId', 'text',
+          'resolved', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'studentName', 'className', 'subtopicId',
+          'text', 'resolved', 'lecturerReply', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid is string && isValidId(data.ownerUid)
+        && data.studentName is string && data.studentName.size() <= 120
+        && isOptString(data, 'className', 60)
+        && data.subtopicId is string && data.subtopicId.size() <= 20
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 600
+        && data.resolved is bool
+        && isOptString(data, 'lecturerReply', 600)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data, expectedUid) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'createdAt'])
+        && data.uid is string && data.uid == expectedUid && isValidId(data.uid)
+        && data.email is string && data.email.size() <= 200
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    // Student private progress & PII records
+    match /students/{studentId} {
+      allow get: if isSignedIn() && isValidId(studentId) && (
+        request.auth.uid == studentId || isAdmin()
+      );
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(studentId)
+        && request.auth.uid == studentId
+        && isValidStudentRecord(incoming(), studentId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(studentId)
+        && isValidStudentRecord(incoming(), existing().uid)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            request.auth.uid == studentId
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'email', 'displayName', 'fullName', 'icNumber', 'matricNo',
+              'className', 'program', 'semester', 'phone', 'spmResult',
+              'address', 'guardianName', 'guardianPhone', 'extraNotes',
+              'xp', 'goldStars', 'comebacks', 'streak', 'lastActiveDate',
+              'correctCount', 'stageProgress', 'quickCheckAwarded',
+              'practiceSolved', 's3Answers', 'homeworkDone', 'quizScores',
+              'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(studentId);
+    }
+
+    // Tanya Pensyarah / Masih keliru help notes
+    match /helpNotes/{noteId} {
+      allow get: if isSignedIn() && isValidId(noteId) && (
+        existing().ownerUid == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().ownerUid == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerifiedUser()
+        && isValidId(noteId)
+        && isValidHelpNote(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().resolved == false
+        && !('lecturerReply' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(noteId)
+        && isValidHelpNote(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'resolved', 'lecturerReply', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(noteId) && (
+        existing().ownerUid == request.auth.uid || isAdmin()
+      );
+    }
+
+    // Verified admin registry (no self-promotion)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (
+        request.auth.uid == adminId || isAdmin()
+      );
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(adminId)
+        && isValidAdminUser(incoming(), adminId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+  }
+}

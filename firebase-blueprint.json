@@ -1,0 +1,84 @@
+{
+  "entities": {
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Private student profile, PII, 4-stage mastery tracker, XP, homework checklist, and unit quiz scores.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "icNumber": { "type": "string", "maxLength": 32 },
+        "matricNo": { "type": "string", "maxLength": 40 },
+        "className": { "type": "string", "maxLength": 60 },
+        "program": { "type": "string", "maxLength": 100 },
+        "semester": { "type": "string", "maxLength": 40 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "spmResult": { "type": "string", "maxLength": 200 },
+        "address": { "type": "string", "maxLength": 300 },
+        "guardianName": { "type": "string", "maxLength": 120 },
+        "guardianPhone": { "type": "string", "maxLength": 30 },
+        "extraNotes": { "type": "string", "maxLength": 500 },
+        "xp": { "type": "number" },
+        "goldStars": { "type": "number" },
+        "comebacks": { "type": "number" },
+        "streak": { "type": "number" },
+        "lastActiveDate": { "type": "string", "maxLength": 20 },
+        "correctCount": { "type": "number" },
+        "stageProgress": { "type": "object" },
+        "quickCheckAwarded": { "type": "object" },
+        "practiceSolved": { "type": "object" },
+        "s3Answers": { "type": "object" },
+        "homeworkDone": { "type": "object" },
+        "quizScores": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "xp", "goldStars", "comebacks", "streak", "correctCount", "createdAt", "updatedAt"]
+    },
+    "HelpNote": {
+      "title": "HelpNote",
+      "description": "Student confusion / Tanya Pensyarah question submitted from a subtopic or Rekod tab.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "className": { "type": "string", "maxLength": 60 },
+        "subtopicId": { "type": "string", "maxLength": 20 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "resolved": { "type": "boolean" },
+        "lecturerReply": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "studentName", "subtopicId", "text", "resolved", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Document granting verified lecturer admin privileges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentRecord" },
+      "description": "Private student profile and progress records."
+    },
+    "/helpNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/HelpNote" },
+      "description": "Tanya Pensyarah questions linked to students."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Verified lecturer administrator accounts."
+    }
+  }
+}
