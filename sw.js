@@ -1,5 +1,5 @@
 // Service worker: cache app shell supaya boleh guna tanpa Wi-Fi.
-var CACHE = "dum10122-v1";
+var CACHE = "dum10122-v2";
 var SHELL = [
   "./",
   "index.html",
@@ -9,6 +9,8 @@ var SHELL = [
   "app.js",
   "pwa.js",
   "manifest.webmanifest",
+  "dunia3d.js",
+  "vendor/three.module.js",
   "icon.svg"
 ];
 

@@ -48,6 +48,9 @@
       <button type="button" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-actions" id="tab-actions" data-tab="actions">
         🎯 Tindakan &amp; Latihan Pelajar
       </button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-world" id="tab-world" data-tab="world">
+        🌍 Dunia 3D
+      </button>
       <button type="button" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-course" id="tab-course" data-tab="course">
         📘 Silibus, Penilaian &amp; Semakan
       </button>
@@ -86,6 +89,24 @@
           <!-- Populated dynamically by app.js -->
         </div>
       </div>
+    </section>
+
+    <!-- TAB 0: DUNIA 3D (Three.js) -->
+    <section id="panel-world" class="tab-panel" role="tabpanel" aria-labelledby="tab-world" hidden>
+      <div class="section-header">
+        <div>
+          <h2>Dunia 3D</h2>
+          <p class="muted">Seret untuk putar. Tekan Pecah untuk lihat setiap unit. Klik kotak minggu untuk buka.</p>
+        </div>
+      </div>
+      <div class="world-stage" id="world-stage">
+        <div id="world-tip" class="world-tip" hidden></div>
+        <div class="world-controls">
+          <button type="button" id="btn-world-explode" class="btn btn-sm">💥 Pecah</button>
+          <button type="button" id="btn-world-reset" class="btn btn-sm btn-secondary">↺ Reset</button>
+        </div>
+      </div>
+      <ul class="world-legend" id="world-legend"></ul>
     </section>
 
     <!-- TAB 2: STUDENT ERROR REPORT -->
@@ -293,5 +314,6 @@
   <script src="materials.js"></script>
   <script src="app.js"></script>
   <script src="pwa.js"></script>
+  <script type="module" src="dunia3d.js"></script>
 </body>
 </html>

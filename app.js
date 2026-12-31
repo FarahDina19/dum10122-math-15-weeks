@@ -92,6 +92,15 @@
   }
 
   function bindGlobalEvents() {
+    // Dari Dunia 3D: buka minggu dalam tab Pengajaran
+    window.addEventListener("dum:open-week", (e) => {
+      state.selectedWeek = Number(e.detail.week);
+      saveState();
+      renderWeeksSidebar();
+      renderWeekDetail();
+      switchTab("weeks");
+    });
+
     document.getElementById("btn-mode-lecturer").addEventListener("click", () => {
       state.mode = "lecturer";
       saveState();

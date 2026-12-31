@@ -939,10 +939,28 @@ body.mode-student .lecturer-only {
 
 /* ---- Teks Besar (untuk telefon) & status offline ---- */
 html.large-text { font-size: 120%; }
-.large-text-btn { padding: 0.4rem 0.7rem; white-space: nowrap; }
+.large-text-btn { width: auto; min-width: 0; padding: 0.4rem 0.7rem; white-space: nowrap; font-size: 0.85rem; }
 .offline-badge {
   position: sticky; top: 0; z-index: 50;
   background: #fef3c7; color: #78350f; font-weight: 600;
   text-align: center; padding: 0.4rem 0.75rem; font-size: 0.9rem;
 }
 .offline-badge[hidden] { display: none; }
+
+/* ---- Dunia 3D ---- */
+.world-stage {
+  position: relative; height: min(70vh, 520px); border-radius: 16px; overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #1e3a8a 0%, #0b1020 75%);
+  touch-action: none; margin-bottom: 1rem;
+}
+.world-stage canvas { display: block; }
+.world-controls { position: absolute; left: 0.75rem; bottom: 0.75rem; display: flex; gap: 0.5rem; }
+.world-tip {
+  position: absolute; pointer-events: none; z-index: 2; max-width: 240px;
+  background: #ffffff; color: #0f172a; padding: 0.4rem 0.6rem; border-radius: 8px;
+  font-size: 0.85rem; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+.world-tip[hidden] { display: none; }
+.world-legend { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.world-legend li { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #ffffff; }
+.legend-chip { width: 14px; height: 14px; border-radius: 4px; flex: 0 0 14px; }
