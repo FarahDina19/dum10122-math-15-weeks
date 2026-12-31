@@ -1009,3 +1009,8 @@ html.large-text { font-size: 120%; }
 .key:last-child { grid-column: span 2; background: #16a34a; color: #fff; }
 .check-msg { margin: 0; font-weight: 600; }
 .check-msg.ok { color: #166534; } .check-msg.bad { color: #991b1b; }
+
+.sign-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.part { display: flex; justify-content: space-between; border-radius: 8px; padding: 0.5rem 0.75rem; background: #ffffff; border: 1px solid #cbd5e1; }
+.part.neg { border-style: dashed; color: #475569; }
+#s12-2d .part { margin-bottom: 0.5rem; }
