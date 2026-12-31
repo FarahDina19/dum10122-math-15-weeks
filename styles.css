@@ -936,3 +936,13 @@ body.mode-student .lecturer-only {
   font-size: 0.88rem;
   font-weight: 600;
 }
+
+/* ---- Teks Besar (untuk telefon) & status offline ---- */
+html.large-text { font-size: 120%; }
+.large-text-btn { padding: 0.4rem 0.7rem; white-space: nowrap; }
+.offline-badge {
+  position: sticky; top: 0; z-index: 50;
+  background: #fef3c7; color: #78350f; font-weight: 600;
+  text-align: center; padding: 0.4rem 0.75rem; font-size: 0.9rem;
+}
+.offline-badge[hidden] { display: none; }

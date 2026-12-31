@@ -738,7 +738,6 @@
     });
 
     bindDrillEvents(container);
-    bindBuiltInMaterials(container, w.week);
   }
 
   function renderBuiltInMaterialsHtml(weekNum) {

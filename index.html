@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DUM10122 / DUM10222 — Aplikasi Pengajaran, Pembelajaran & Pemulihan 15 Minggu</title>
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -28,6 +31,7 @@
             Mod Pelajar
           </button>
         </div>
+        <button type="button" id="btn-large-text" class="icon-btn large-text-btn" aria-pressed="false" aria-label="Tukar saiz teks">Aa Besar</button>
         <button type="button" id="btn-theme-toggle" class="icon-btn" aria-label="Tukar tema gelap/cerah" title="Tukar tema">
           <span id="theme-icon" aria-hidden="true">🌙</span>
         </button>
@@ -49,6 +53,8 @@
       </button>
     </nav>
   </header>
+
+  <div id="offline-badge" class="offline-badge" role="status" hidden>📴 Offline: data disimpan dalam peranti</div>
 
   <main id="main-content" class="app-main">
     <!-- TAB 1: 15 WEEKS -->
@@ -286,5 +292,6 @@
   <script src="data.js"></script>
   <script src="materials.js"></script>
   <script src="app.js"></script>
+  <script src="pwa.js"></script>
 </body>
 </html>
